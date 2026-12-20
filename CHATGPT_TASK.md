@@ -88,3 +88,45 @@ Inspect the latest project state and build workflow; verify whether the current 
 - Direct overwrite remains non-atomic/provider-dependent; readback detects mismatch but does not prevent partial modification. Prefer a separate edited-copy export and verified original backup.
 - Genuine H3VR2 save compatibility, actual field meanings, Android/Quest SAF permissions, and restoration remain unverified. They require a copied genuine save and physical Quest testing; no save fields, IDs, or paths were inferred.
 - Next: await and review Claude's assigned read-only audit; request explicit human review of PR #1's green build; then reconcile dependent PRs in order, prioritizing null-safe/closed SAF streams and scanner bounds before JSON/GZIP and safe-save tests. Keep main stable and do not merge automatically.
+
+
+## Automation review — 2026-12-20
+
+### Current repository state (live GitHub API)
+- Re-read `AI_COORDINATION.md`, `CHATGPT_TASK.md`, and `CLAUDE_TASK.md` from `main`.
+- Default branch `main` is still at `226226d68e99d15979131cc1598817aa3fe3d59a`. The latest commit listing on main is still the original November 25 history; separate task branches contain later work.
+- The live `pulls?state=all` response returned only PR #13. It is open/draft, targets main, and its head is `19297277ac454f13277975da77f515bddba8121d`. No other PR was returned by that endpoint in this run. Do not repeat the earlier assumption that PRs #1 and #3–#12 are currently open. Historical branch refs for those tasks still exist.
+- PR #13 review submissions and inline comments are empty. Its body describes documentation-only changes to `CHATGPT_TASK.md`; no Claude-authored review or report was found.
+- `CLAUDE_TASK.md` still says “Awaiting Claude's first audit” and assigns the independent read-only audit. No Claude report was available to review. No source work was undertaken that would overlap that assigned audit.
+- Branch listing includes main and historical task branches (CI, Java repair, SAF, backup, validation, and documentation). Main is not protected according to the branch-list response; no branch protection change was attempted.
+
+### CI and build evidence
+- Current workflow on main is `.github/workflows/android-apk.yml`; it triggers on push to main and manual workflow dispatch only. It does not trigger on pull requests.
+- The newest listed run is #97 (run ID `49149312752`), event `pull_request`, branch `ci/enable-pull-request-builds`, head `a6753bcab59b74d208a9efb5d2e305f811dcdb61`, conclusion failure (Dec 13, 2026). The failure is on the workflow branch, not current main.
+- Runs #96 and #95 on `fix/clear-stale-state-on-load-failure` are successful (Dec 11, 2026). Runs #94 and #93 on the same branch are successful (Dec 10, 2026). Run #92 is successful (Dec 9, 2026). Runs #89/#88/#86 for SAF tree-grant work are successful. Run #85 for direct-save readback is successful. These are historical branch-head checks and are not evidence that current main builds.
+- Exact successful run #39 for PR #1 head `8f49c35c2b913df6f87e763fe3b9081dcb415409` remains confirmed: `assembleDebug` and artifact upload passed. This is evidence for that historical PR head only.
+- No local Android build was run in this automation session. The connected GitHub tools expose read/fetch and repository writes but no workflow-dispatch action was available; no new build was started.
+
+### Main-source review (confirmed line references)
+- `MainActivity.java:82`: `read(Uri)` assumes `openInputStream` returns non-null and manually closes only on the normal path. A null provider stream causes a dereference; an exception during reading can leave the stream open.
+- `MainActivity.java:95`: `write(Uri, byte[])` similarly assumes a non-null output stream and closes only after a successful write.
+- `MainActivity.java:83-84`: GZIP helpers manually close streams rather than using try-with-resources.
+- `MainActivity.java:94`: recursive scanner has a depth cap of 5 but no total-entry cap, does not handle null/failed `listFiles()`, and runs synchronously.
+- `MainActivity.java:73`: path collection traverses JSONObject children but excludes JSONArray contents.
+- `MainActivity.java:28` and line 69: broad-access helper exists; the UI callback at line 43 calls the separate `requestAllFilesAccess()` method, also present. Earlier concern that this callback referenced a missing method is not supported by the full source.
+- The duplicate `android.os.Environment` import remains on main. It is cleanup debt, not established here as a compiler failure.
+- These are static source findings, not reproduced runtime failures. No save schema, field names, IDs, or game paths were inferred.
+
+### Files changed and tests
+- Updated only `CHATGPT_TASK.md` on existing branch `docs/automation-review-2026-12-18` (the branch backing PR #13).
+- No Java, workflow, manifest, save-format, or schema files changed.
+- Validation performed: fetched all three coordination files; fetched main Java and workflow source; listed branches, all-state pull requests, recent main commits, and 20 latest Actions runs; inspected PR #13 metadata, files, reviews, and inline comments; inspected successful run #39 job steps.
+- Android build: no new build run. Historical run #39 passed for its exact PR #1 head; latest run #97 failed for its exact CI branch head.
+- No unit tests, real-save JSON/GZIP round-trip, SAF provider test, backup/export test, or physical Quest test were run.
+
+### Risks, blockers, next task
+- Main is still the original November 25 commit and retains the literal Java separator defect and duplicate import recorded in prior report sections. The green PR #1 build is not a main-branch build.
+- SAF stream null handling, exception-safe closure, scanner provider errors/bounds/background execution, and JSON array traversal remain source-review priorities.
+- Direct overwrite is not atomic and may be provider-dependent. Preserve a separate original backup and prefer exporting an edited copy until safe replacement behavior is demonstrated.
+- The assigned Claude audit remains outstanding. Next: review its report when submitted; otherwise prioritize a small, isolated null-safe try-with-resources SAF I/O repair after confirming no concurrent source branch owns the same methods. Obtain a fresh CI build for the exact candidate head before describing it as build-verified.
+- Genuine save compatibility, actual field semantics, SAF grants, and restoration still require a copied genuine H3VR2 save and physical Quest testing.
