@@ -130,3 +130,43 @@ Inspect the latest project state and build workflow; verify whether the current 
 - Direct overwrite is not atomic and may be provider-dependent. Preserve a separate original backup and prefer exporting an edited copy until safe replacement behavior is demonstrated.
 - The assigned Claude audit remains outstanding. Next: review its report when submitted; otherwise prioritize a small, isolated null-safe try-with-resources SAF I/O repair after confirming no concurrent source branch owns the same methods. Obtain a fresh CI build for the exact candidate head before describing it as build-verified.
 - Genuine save compatibility, actual field semantics, SAF grants, and restoration still require a copied genuine H3VR2 save and physical Quest testing.
+
+
+
+## Automation review — 2026-12-22
+
+### Live repository and coordination state
+- Re-read `AI_COORDINATION.md`, `CHATGPT_TASK.md`, and `CLAUDE_TASK.md` from `main`. The rules still require task branches/PRs, no automatic merges, no guessed save schema/fields/IDs/paths, and evidence-only test claims.
+- Default branch `main` remains at `226226d68e99d15979131cc1598817aa3fe3d59a`. GitHub's recent-commit search returned the main-branch history (latest listed commit remains Nov 25); task-branch progress is represented separately by branch heads and PR metadata.
+- Correcting the Dec 20 report: the live all-state PR listing does **not** contain only PR #13. It contains open/draft PRs #1, #3–#13 and closed PR #2. Exact heads/bases were read from the live PR API. No PR is merged.
+- PR #13 remains open/draft, targets `main`, head branch `docs/automation-review-2026-12-18`, head `8a9bc6cd156bd5f2221e983b9bcf0b882c66fc9c`, and GitHub reports mergeable. Its changed file is `CHATGPT_TASK.md` only. Reviews and inline review comments for #13 are empty.
+- Branch listing includes `main` and the extant task branches for CI, Java repair, SAF scan/stream handling, save-state reset, backup/export, direct-save readback, and documentation. All returned branches report `protected=false`; no protection settings were changed.
+- `CLAUDE_TASK.md` still assigns Claude the independent read-only audit and says “Awaiting Claude's first audit.” Checked reviews on PRs #1, #5, #10, #12 and #13 are empty; no Claude report or authored PR was found. I did not duplicate the assigned audit.
+
+### Build and CI evidence
+- Latest listed Actions run is #97, run ID `49149312752`, on `ci/enable-pull-request-builds` at `a6753bcab59b74d208a9efb5d2e305f811dcdb61`; it failed at `gradle assembleDebug`. Checkout, Java, Android SDK and Gradle setup passed; APK upload was skipped. This does not establish a failure on current `main`.
+- Exact PR #5 head `5ee70e95f233eedeb8d0a126116f38da571513df` has successful pull-request Actions run #80, run ID `46180166891`. Job inspection confirms “Build debug APK”, “Verify APK exists”, and artifact upload all succeeded. This is build/artifact evidence for PR #5's exact head only.
+- PR #1 head `8f49c35c2b913df6f87e763fe3b9081dcb415409` retains successful run #39 evidence. This applies only to that historical PR #1 head.
+- PR #5 is open/draft, based on `validation/combined-editor-build`, and GitHub reports mergeable. Its source diff adds a rescan action, null-checks the SAF input stream, uses try-with-resources for read/GZIP helpers, and guards write-stream creation. Static diff review is consistent with its description. It still does not prove Quest SAF provider behavior or safe atomic overwrite.
+- PR #10 is open/draft, based on PR #9's branch `fix/clear-stale-state-on-load-failure`, and GitHub reports `mergeable=false`. Its report accurately discloses no Android build/scanner tests, synchronous traversal, heuristic filename filtering, and non-atomic direct overwrite. No rebase or force-push was attempted.
+- PR #12 remains open/draft and overlaps the Java newline repair already present in PR #1. PR #11's PR-trigger workflow change overlaps the workflow trigger already present in PR #1's tested head. No PR was merged or closed.
+- Main's `.github/workflows/android-apk.yml` still triggers on push to main and manual dispatch only. No new workflow was dispatched in this run. No local Android build was run.
+
+### Source review and remaining risks
+- Main's `MainActivity.java` still contains the literal backslash-n between the direct-save and backup button statements, as well as the duplicate `android.os.Environment` import. PR #1's successful head addresses the parse issue and import cleanup; main remains unchanged.
+- Main's SAF `read(Uri)` and GZIP helpers still use manual stream closure and lack a null-input-stream guard. PR #5 addresses these points on its own branch and has a green exact-head CI run.
+- Main's `write(Uri, byte[])` assumes the provider returns a non-null stream and uses manual try/finally closure. PR #5's diff guards null output-stream creation and closes in finally; this does not make provider writes atomic.
+- Main's recursive scan remains synchronous and has no total-entry bound or explicit null-listing error. PR #10 proposes those safeguards but is currently non-mergeable and unbuilt at its exact head.
+- Main's dynamic JSON path collector excludes JSONArray elements; path traversal/editing is object-only. Numeric edits parse through `double`, which can lose precision for large integer values. These are static source findings; no H3VR2 field schema or path convention is inferred.
+- Direct overwrite remains provider-dependent and non-atomic. A successful stream close/readback is not a guarantee against interruption or partial provider writes. Preserve the original and prefer edited-copy export until device testing validates the provider behavior.
+
+### Files changed and tests
+- This run changes only `CHATGPT_TASK.md` on the existing PR #13 branch `docs/automation-review-2026-12-18`. No Java, workflow, manifest, save-format, or schema code changed.
+- Verification performed: fetched all three coordination files; listed all-state PRs and branches; fetched recent main commits and latest Actions runs; inspected PR #13 metadata/diff/reviews; inspected PR #5 and #10 metadata/diffs; checked Claude review submissions; queried exact PR #5 head workflow runs and inspected run #80 job steps; inspected run #97 job steps.
+- Android build: no build was run in this session. Historical PR #5 exact-head run #80 and PR #1 exact-head run #39 passed APK build/artifact steps. Latest run #97 failed on its own CI branch head.
+- No unit/instrumentation tests, genuine-save JSON/GZIP round-trip, SAF provider/permission test, backup/restore test, or physical Quest test was run.
+
+### Next task and blockers
+- Next source priority, once overlapping PR branches are reconciled, is to address JSON array traversal and exact numeric editing without assuming H3VR2-specific fields. Define and test an unambiguous generic path representation before changing edit behavior; existing dot-separated paths cannot safely represent arbitrary keys and array indices.
+- Continue review of PR #5's verified SAF stream changes and PR #10's bounded scan proposal in dependency order. Do not rebase/force-push or merge automatically.
+- Genuine save compatibility and Quest behavior remain blocked on a copied genuine H3VR2 save and physical Quest testing. No save schema, fields, IDs, or paths were invented.
